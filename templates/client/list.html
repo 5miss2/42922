@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}客户管理 - 律师接案管理系统{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">客户管理</h1>
+    <a href="{{ url_for('client.create') }}" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-2"></i>新增客户
+    </a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-4">
+                <input type="text" class="form-control" name="search" placeholder="搜索客户名称/身份证号/电话..." value="{{ search }}">
+            </div>
+            <div class="col-md-2">
+                <select class="form-select" name="client_type">
+                    <option value="">全部类型</option>
+                    <option value="individual" {% if client_type == 'individual' %}selected{% endif %}>个人</option>
+                    <option value="company" {% if client_type == 'company' %}selected{% endif %}>企业</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary me-2">
+                    <i class="bi bi-search me-1"></i>搜索
+                </button>
+                <a href="{{ url_for('client.list') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if clients %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>客户名称</th>
+                        <th>类型</th>
+                        <th>身份证号/信用代码</th>
+                        <th>电话</th>
+                        <th>邮箱</th>
+                        <th>联系人</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for client in clients %}
+                    <tr>
+                        <td>
+                            <strong>{{ client.name }}</strong>
+                        </td>
+                        <td>
+                            {% if client.client_type == 'individual' %}
+                            <span class="badge bg-primary">{{ type_labels[client.client_type] }}</span>
+                            {% else %}
+                            <span class="badge bg-success">{{ type_labels[client.client_type] }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ client.id_card or '-' }}</td>
+                        <td>{{ client.phone or '-' }}</td>
+                        <td>{{ client.email or '-' }}</td>
+                        <td>{{ client.contact_person or '-' }}</td>
+                        <td>
+                            <div class="btn-group">
+                                <a href="{{ url_for('client.view', id=client.id) }}" class="btn btn-sm btn-outline-primary btn-action" title="详情">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{{ url_for('client.edit', id=client.id) }}" class="btn btn-sm btn-outline-secondary btn-action" title="编辑">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                {% if current_user.is_admin() %}
+                                <form method="POST" action="{{ url_for('client.delete', id=client.id) }}" class="d-inline" onsubmit="return confirmDelete('确定要删除此客户吗？');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger btn-action" title="删除">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        {% if pagination.pages > 1 %}
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if pagination.has_prev %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('client.list', page=pagination.prev_num, search=search, client_type=client_type) }}">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link"><i class="bi bi-chevron-left"></i></span>
+                </li>
+                {% endif %}
+                
+                {% for page_num in pagination.iter_pages() %}
+                    {% if page_num %}
+                        {% if page_num == pagination.page %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ page_num }}</span>
+                        </li>
+                        {% else %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('client.list', page=page_num, search=search, client_type=client_type) }}">{{ page_num }}</a>
+                        </li>
+                        {% endif %}
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">...</span>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if pagination.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('client.list', page=pagination.next_num, search=search, client_type=client_type) }}">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link"><i class="bi bi-chevron-right"></i></span>
+                </li>
+                {% endif %}
+            </ul>
+            <div class="text-center small text-muted">
+                共 {{ pagination.total }} 条记录，第 {{ pagination.page }} / {{ pagination.pages }} 页
+            </div>
+        </nav>
+        {% endif %}
+        
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-people" style="font-size: 3rem;"></i>
+            <div class="mt-2">暂无客户数据</div>
+            <a href="{{ url_for('client.create') }}" class="btn btn-primary mt-3">
+                <i class="bi bi-plus-lg me-2"></i>新增第一个客户
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

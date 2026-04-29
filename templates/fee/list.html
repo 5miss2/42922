@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}费用结算 - 律师接案管理系统{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">费用结算</h1>
+    <a href="{{ url_for('fee.create') }}" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-2"></i>新增费用
+    </a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-4">
+                <input type="text" class="form-control" name="search" placeholder="搜索费用描述/编号/发票号..." value="{{ search }}">
+            </div>
+            <div class="col-md-2">
+                <select class="form-select" name="status">
+                    <option value="">全部状态</option>
+                    <option value="pending" {% if status == 'pending' %}selected{% endif %}>待收款</option>
+                    <option value="partial" {% if status == 'partial' %}selected{% endif %}>部分收款</option>
+                    <option value="paid" {% if status == 'paid' %}selected{% endif %}>已收款</option>
+                    <option value="overdue" {% if status == 'overdue' %}selected{% endif %}>逾期</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select class="form-select" name="fee_type">
+                    <option value="">全部类型</option>
+                    <option value="agency_fee" {% if fee_type == 'agency_fee' %}selected{% endif %}>代理费</option>
+                    <option value="legal_advisor_fee" {% if fee_type == 'legal_advisor_fee' %}selected{% endif %}>法律顾问费</option>
+                    <option value="consulting_fee" {% if fee_type == 'consulting_fee' %}selected{% endif %}>咨询费</option>
+                    <option value="travel_expense" {% if fee_type == 'travel_expense' %}selected{% endif %}>差旅费</option>
+                    <option value="court_fee" {% if fee_type == 'court_fee' %}selected{% endif %}>诉讼费</option>
+                    <option value="other" {% if fee_type == 'other' %}selected{% endif %}>其他</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary me-2">
+                    <i class="bi bi-search me-1"></i>搜索
+                </button>
+                <a href="{{ url_for('fee.list') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if fees %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>费用编号</th>
+                        <th>描述</th>
+                        <th>类型</th>
+                        <th>客户</th>
+                        <th>总金额</th>
+                        <th>已收金额</th>
+                        <th>余额</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for fee in fees %}
+                    <tr>
+                        <td><code>{{ fee.fee_number }}</code></td>
+                        <td>{{ fee.description }}</td>
+                        <td>
+                            {% if fee.fee_type == 'agency_fee' %}
+                            <span class="badge bg-primary">代理费</span>
+                            {% elif fee.fee_type == 'legal_advisor_fee' %}
+                            <span class="badge bg-success">法律顾问费</span>
+                            {% elif fee.fee_type == 'consulting_fee' %}
+                            <span class="badge bg-info">咨询费</span>
+                            {% else %}
+                            <span class="badge bg-secondary">其他</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ fee.client.name if fee.client else '-' }}</td>
+                        <td>¥{{ "%.2f"|format(fee.total_amount or 0) }}</td>
+                        <td>¥{{ "%.2f"|format(fee.paid_amount or 0) }}</td>
+                        <td>¥{{ "%.2f"|format(fee.balance or 0) }}</td>
+                        <td>
+                            {% if fee.status == 'paid' %}
+                            <span class="badge bg-success">已收款</span>
+                            {% elif fee.status == 'partial' %}
+                            <span class="badge bg-warning">部分收款</span>
+                            {% elif fee.status == 'overdue' %}
+                            <span class="badge bg-danger">逾期</span>
+                            {% else %}
+                            <span class="badge bg-secondary">待收款</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group">
+                                <a href="{{ url_for('fee.view', id=fee.id) }}" class="btn btn-sm btn-outline-primary btn-action">详情</a>
+                                {% if fee.balance > 0 %}
+                                <a href="{{ url_for('fee.add_payment', id=fee.id) }}" class="btn btn-sm btn-outline-success btn-action">收款</a>
+                                {% endif %}
+                                {% if current_user.is_admin() %}
+                                <form method="POST" action="{{ url_for('fee.delete', id=fee.id) }}" class="d-inline" onsubmit="return confirmDelete('确定要删除此费用记录吗？');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger btn-action">删除</button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-cash-stack" style="font-size: 3rem;"></i>
+            <div class="mt-2">暂无费用数据</div>
+            <a href="{{ url_for('fee.create') }}" class="btn btn-primary mt-3">
+                <i class="bi bi-plus-lg me-2"></i>新增第一个费用
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

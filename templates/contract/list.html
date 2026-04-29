@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}合同管理 - 律师接案管理系统{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">合同管理</h1>
+    <a href="{{ url_for('contract.create') }}" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-2"></i>新增合同
+    </a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-4">
+                <input type="text" class="form-control" name="search" placeholder="搜索合同编号/名称..." value="{{ search }}">
+            </div>
+            <div class="col-md-2">
+                <select class="form-select" name="status">
+                    <option value="">全部状态</option>
+                    <option value="draft" {% if status == 'draft' %}selected{% endif %}>草稿</option>
+                    <option value="pending" {% if status == 'pending' %}selected{% endif %}>待审批</option>
+                    <option value="signed" {% if status == 'signed' %}selected{% endif %}>已签订</option>
+                    <option value="active" {% if status == 'active' %}selected{% endif %}>履行中</option>
+                    <option value="expired" {% if status == 'expired' %}selected{% endif %}>已过期</option>
+                    <option value="terminated" {% if status == 'terminated' %}selected{% endif %}>已终止</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary me-2">
+                    <i class="bi bi-search me-1"></i>搜索
+                </button>
+                <a href="{{ url_for('contract.list') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if contracts %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>合同编号</th>
+                        <th>合同名称</th>
+                        <th>类型</th>
+                        <th>客户</th>
+                        <th>合同金额</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for contract in contracts %}
+                    <tr>
+                        <td><code>{{ contract.contract_number }}</code></td>
+                        <td>{{ contract.title }}</td>
+                        <td>{{ type_labels[contract.contract_type] }}</td>
+                        <td>{{ contract.client.name if contract.client else '-' }}</td>
+                        <td>¥{{ "%.2f"|format(contract.contract_amount or 0) }}</td>
+                        <td>
+                            {% if contract.status == 'draft' %}
+                            <span class="badge bg-secondary">{{ status_labels[contract.status] }}</span>
+                            {% elif contract.status == 'pending' %}
+                            <span class="badge bg-warning">{{ status_labels[contract.status] }}</span>
+                            {% elif contract.status == 'signed' or contract.status == 'active' %}
+                            <span class="badge bg-success">{{ status_labels[contract.status] }}</span>
+                            {% else %}
+                            <span class="badge bg-secondary">{{ status_labels[contract.status] }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group">
+                                <a href="{{ url_for('contract.view', id=contract.id) }}" class="btn btn-sm btn-outline-primary btn-action">详情</a>
+                                <a href="{{ url_for('contract.edit', id=contract.id) }}" class="btn btn-sm btn-outline-secondary btn-action">编辑</a>
+                                {% if current_user.is_admin() %}
+                                <form method="POST" action="{{ url_for('contract.delete', id=contract.id) }}" class="d-inline" onsubmit="return confirmDelete('确定要删除此合同吗？');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger btn-action">删除</button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-file-text" style="font-size: 3rem;"></i>
+            <div class="mt-2">暂无合同数据</div>
+            <a href="{{ url_for('contract.create') }}" class="btn btn-primary mt-3">
+                <i class="bi bi-plus-lg me-2"></i>新增第一个合同
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
