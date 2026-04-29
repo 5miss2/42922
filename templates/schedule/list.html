@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block title %}日程管理 - 律师接案管理系统{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">日程管理</h1>
+    <div>
+        <a href="{{ url_for('schedule.calendar') }}" class="btn btn-outline-info me-2">
+            <i class="bi bi-calendar3 me-2"></i>日历视图
+        </a>
+        <a href="{{ url_for('schedule.create') }}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-2"></i>新增日程
+        </a>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-4">
+                <input type="text" class="form-control" name="search" placeholder="搜索日程名称/地点/法官..." value="{{ search }}">
+            </div>
+            <div class="col-md-2">
+                <select class="form-select" name="status">
+                    <option value="">全部状态</option>
+                    <option value="pending" {% if status == 'pending' %}selected{% endif %}>待处理</option>
+                    <option value="in_progress" {% if status == 'in_progress' %}selected{% endif %}>进行中</option>
+                    <option value="completed" {% if status == 'completed' %}selected{% endif %}>已完成</option>
+                    <option value="cancelled" {% if status == 'cancelled' %}selected{% endif %}>已取消</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select class="form-select" name="schedule_type">
+                    <option value="">全部类型</option>
+                    <option value="hearing" {% if schedule_type == 'hearing' %}selected{% endif %}>开庭</option>
+                    <option value="meeting" {% if schedule_type == 'meeting' %}selected{% endif %}>会议</option>
+                    <option value="consultation" {% if schedule_type == 'consultation' %}selected{% endif %}>咨询</option>
+                    <option value="deadline" {% if schedule_type == 'deadline' %}selected{% endif %}>截止日期</option>
+                    <option value="other" {% if schedule_type == 'other' %}selected{% endif %}>其他</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select class="form-select" name="date_filter">
+                    <option value="">全部日期</option>
+                    <option value="today" {% if date_filter == 'today' %}selected{% endif %}>今日</option>
+                    <option value="this_week" {% if date_filter == 'this_week' %}selected{% endif %}>本周</option>
+                    <option value="this_month" {% if date_filter == 'this_month' %}selected{% endif %}>本月</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary me-2">
+                    <i class="bi bi-search me-1"></i>搜索
+                </button>
+                <a href="{{ url_for('schedule.list') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if schedules %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>日程名称</th>
+                        <th>类型</th>
+                        <th>日期</th>
+                        <th>时间</th>
+                        <th>地点</th>
+                        <th>优先级</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for schedule in schedules %}
+                    <tr>
+                        <td>{{ schedule.title }}</td>
+                        <td>
+                            {% if schedule.schedule_type == 'hearing' %}
+                            <span class="badge bg-danger">{{ type_labels[schedule.schedule_type] }}</span>
+                            {% elif schedule.schedule_type == 'meeting' %}
+                            <span class="badge bg-primary">{{ type_labels[schedule.schedule_type] }}</span>
+                            {% elif schedule.schedule_type == 'consultation' %}
+                            <span class="badge bg-success">{{ type_labels[schedule.schedule_type] }}</span>
+                            {% elif schedule.schedule_type == 'deadline' %}
+                            <span class="badge bg-warning">{{ type_labels[schedule.schedule_type] }}</span>
+                            {% else %}
+                            <span class="badge bg-secondary">{{ type_labels[schedule.schedule_type] }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ schedule.schedule_date.strftime('%Y-%m-%d') }}</td>
+                        <td>
+                            {% if schedule.start_time %}
+                            {{ schedule.start_time.strftime('%H:%M') }}
+                            {% if schedule.end_time %}
+                            - {{ schedule.end_time.strftime('%H:%M') }}
+                            {% endif %}
+                            {% else %}
+                            -
+                            {% endif %}
+                        </td>
+                        <td>{{ schedule.location or '-' }}</td>
+                        <td>
+                            {% if schedule.priority == 'low' %}
+                            <span class="badge bg-secondary">{{ priority_labels[schedule.priority] }}</span>
+                            {% elif schedule.priority == 'normal' %}
+                            <span class="badge bg-primary">{{ priority_labels[schedule.priority] }}</span>
+                            {% elif schedule.priority == 'high' %}
+                            <span class="badge bg-warning">{{ priority_labels[schedule.priority] }}</span>
+                            {% elif schedule.priority == 'urgent' %}
+                            <span class="badge bg-danger">{{ priority_labels[schedule.priority] }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if schedule.status == 'pending' %}
+                            <span class="badge bg-warning">{{ status_labels[schedule.status] }}</span>
+                            {% elif schedule.status == 'in_progress' %}
+                            <span class="badge bg-primary">{{ status_labels[schedule.status] }}</span>
+                            {% elif schedule.status == 'completed' %}
+                            <span class="badge bg-success">{{ status_labels[schedule.status] }}</span>
+                            {% elif schedule.status == 'cancelled' %}
+                            <span class="badge bg-secondary">{{ status_labels[schedule.status] }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group">
+                                <a href="{{ url_for('schedule.view', id=schedule.id) }}" class="btn btn-sm btn-outline-primary btn-action">详情</a>
+                                <a href="{{ url_for('schedule.edit', id=schedule.id) }}" class="btn btn-sm btn-outline-secondary btn-action">编辑</a>
+                                {% if current_user.is_admin() %}
+                                <form method="POST" action="{{ url_for('schedule.delete', id=schedule.id) }}" class="d-inline" onsubmit="return confirmDelete('确定要删除此日程吗？');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger btn-action">删除</button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-calendar3" style="font-size: 3rem;"></i>
+            <div class="mt-2">暂无日程数据</div>
+            <a href="{{ url_for('schedule.create') }}" class="btn btn-primary mt-3">
+                <i class="bi bi-plus-lg me-2"></i>新增第一个日程
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

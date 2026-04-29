@@ -1,0 +1,273 @@
+{% extends "base.html" %}
+
+{% block title %}费用详情 - 律师接案管理系统{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">费用详情</h1>
+    <div>
+        {% if fee.balance > 0 %}
+        <a href="{{ url_for('fee.add_payment', id=fee.id) }}" class="btn btn-success me-2">
+            <i class="bi bi-credit-card me-2"></i>添加收款
+        </a>
+        {% endif %}
+        <a href="{{ url_for('fee.edit', id=fee.id) }}" class="btn btn-primary me-2">
+            <i class="bi bi-pencil me-2"></i>编辑
+        </a>
+        <a href="{{ url_for('fee.list') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>返回列表
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-xl-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-info-circle me-2"></i>基本信息
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">费用编号</div>
+                    <div class="col-md-9"><code>{{ fee.fee_number }}</code></div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">费用描述</div>
+                    <div class="col-md-9">{{ fee.description }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">费用类型</div>
+                    <div class="col-md-9">
+                        {% if fee.fee_type == 'agency_fee' %}
+                        <span class="badge bg-primary">代理费</span>
+                        {% elif fee.fee_type == 'legal_advisor_fee' %}
+                        <span class="badge bg-success">法律顾问费</span>
+                        {% elif fee.fee_type == 'consulting_fee' %}
+                        <span class="badge bg-info">咨询费</span>
+                        {% elif fee.fee_type == 'travel_expense' %}
+                        <span class="badge bg-warning">差旅费</span>
+                        {% elif fee.fee_type == 'court_fee' %}
+                        <span class="badge bg-danger">诉讼费</span>
+                        {% else %}
+                        <span class="badge bg-secondary">其他</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">客户</div>
+                    <div class="col-md-9">
+                        {% if fee.client %}
+                        <a href="{{ url_for('client.view', id=fee.client.id) }}">{{ fee.client.name }}</a>
+                        {% else %}
+                        -
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">关联案件</div>
+                    <div class="col-md-9">
+                        {% if fee.case %}
+                        <a href="{{ url_for('case.view', id=fee.case.id) }}">{{ fee.case.title }}</a>
+                        {% else %}
+                        -
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">状态</div>
+                    <div class="col-md-9">
+                        {% if fee.status == 'paid' %}
+                        <span class="badge bg-success">已收款</span>
+                        {% elif fee.status == 'partial' %}
+                        <span class="badge bg-warning">部分收款</span>
+                        {% elif fee.status == 'overdue' %}
+                        <span class="badge bg-danger">逾期</span>
+                        {% else %}
+                        <span class="badge bg-secondary">待收款</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-cash-stack me-2"></i>金额信息
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">费用金额</div>
+                    <div class="col-md-9">¥{{ "%.2f"|format(fee.amount or 0) }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">税率</div>
+                    <div class="col-md-9">{{ fee.tax_rate or 0 }}%</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">税额</div>
+                    <div class="col-md-9">¥{{ "%.2f"|format(fee.tax_amount or 0) }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">总金额</div>
+                    <div class="col-md-9"><span class="text-primary fw-bold">¥{{ "%.2f"|format(fee.total_amount or 0) }}</span></div>
+                </div>
+                <hr>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">已收金额</div>
+                    <div class="col-md-9"><span class="text-success fw-bold">¥{{ "%.2f"|format(fee.paid_amount or 0) }}</span></div>
+                </div>
+                <div class="row">
+                    <div class="col-md-3 fw-bold text-muted">剩余金额</div>
+                    <div class="col-md-9">
+                        {% if fee.balance > 0 %}
+                        <span class="text-warning fw-bold">¥{{ "%.2f"|format(fee.balance or 0) }}</span>
+                        {% else %}
+                        <span class="text-success fw-bold">¥0.00</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-calendar3 me-2"></i>支付信息
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">支付方式</div>
+                    <div class="col-md-9">
+                        {% if fee.payment_method == 'cash' %}现金
+                        {% elif fee.payment_method == 'bank_transfer' %}银行转账
+                        {% elif fee.payment_method == 'check' %}支票
+                        {% elif fee.payment_method == 'wechat' %}微信
+                        {% elif fee.payment_method == 'alipay' %}支付宝
+                        {% else %}-
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">到期日期</div>
+                    <div class="col-md-9">{{ fee.due_date.strftime('%Y-%m-%d') if fee.due_date else '-' }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">发票编号</div>
+                    <div class="col-md-9">{{ fee.invoice_number or '-' }}</div>
+                </div>
+                <div class="row">
+                    <div class="col-md-3 fw-bold text-muted">开票日期</div>
+                    <div class="col-md-9">{{ fee.invoice_date.strftime('%Y-%m-%d') if fee.invoice_date else '-' }}</div>
+                </div>
+            </div>
+        </div>
+        
+        {% if payments %}
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-receipt me-2"></i>收款记录
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>付款编号</th>
+                                <th>金额</th>
+                                <th>付款日期</th>
+                                <th>支付方式</th>
+                                <th>收据编号</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for payment in payments %}
+                            <tr>
+                                <td><code>{{ payment.payment_number }}</code></td>
+                                <td class="text-success fw-bold">¥{{ "%.2f"|format(payment.amount or 0) }}</td>
+                                <td>{{ payment.payment_date.strftime('%Y-%m-%d') if payment.payment_date else '-' }}</td>
+                                <td>
+                                    {% if payment.payment_method == 'cash' %}现金
+                                    {% elif payment.payment_method == 'bank_transfer' %}银行转账
+                                    {% elif payment.payment_method == 'check' %}支票
+                                    {% elif payment.payment_method == 'wechat' %}微信
+                                    {% elif payment.payment_method == 'alipay' %}支付宝
+                                    {% else %}-
+                                    {% endif %}
+                                </td>
+                                <td>{{ payment.receipt_number or '-' }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        {% if fee.notes %}
+        <div class="card mt-4">
+            <div class="card-header">
+                <i class="bi bi-sticky me-2"></i>备注
+            </div>
+            <div class="card-body">
+                {{ fee.notes }}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="col-xl-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-tools me-2"></i>快速操作
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    {% if fee.balance > 0 %}
+                    <a href="{{ url_for('fee.add_payment', id=fee.id) }}" class="btn btn-success">
+                        <i class="bi bi-credit-card me-2"></i>添加收款
+                    </a>
+                    {% endif %}
+                    <a href="{{ url_for('fee.edit', id=fee.id) }}" class="btn btn-primary">
+                        <i class="bi bi-pencil me-2"></i>编辑费用
+                    </a>
+                    {% if fee.case_id %}
+                    <a href="{{ url_for('case.view', id=fee.case_id) }}" class="btn btn-outline-info">
+                        <i class="bi bi-folder2-open me-2"></i>查看关联案件
+                    </a>
+                    {% endif %}
+                    {% if fee.client_id %}
+                    <a href="{{ url_for('client.view', id=fee.client_id) }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-people me-2"></i>查看客户信息
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <i class="bi bi-info-circle me-2"></i>支付方式说明
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        <span><i class="bi bi-cash text-success me-2"></i>现金</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        <span><i class="bi bi-bank text-primary me-2"></i>银行转账</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        <span><i class="bi bi-file-text text-secondary me-2"></i>支票</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        <span><i class="bi bi-chat-dots text-success me-2"></i>微信</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        <span><i class="bi bi-bag text-primary me-2"></i>支付宝</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

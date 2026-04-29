@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+
+{% block title %}案件管理 - 律师接案管理系统{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">案件管理</h1>
+    <a href="{{ url_for('case.create') }}" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-2"></i>新增案件
+    </a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-3">
+                <input type="text" class="form-control" name="search" placeholder="搜索案件编号/名称/法院..." value="{{ search }}">
+            </div>
+            <div class="col-md-2">
+                <select class="form-select" name="status">
+                    <option value="">全部状态</option>
+                    <option value="pending" {% if status == 'pending' %}selected{% endif %}>待处理</option>
+                    <option value="processing" {% if status == 'processing' %}selected{% endif %}>处理中</option>
+                    <option value="closed" {% if status == 'closed' %}selected{% endif %}>已结案</option>
+                    <option value="suspended" {% if status == 'suspended' %}selected{% endif %}>暂停</option>
+                    <option value="appeal" {% if status == 'appeal' %}selected{% endif %}>上诉中</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select class="form-select" name="case_type">
+                    <option value="">全部类型</option>
+                    <option value="civil" {% if case_type == 'civil' %}selected{% endif %}>民事</option>
+                    <option value="criminal" {% if case_type == 'criminal' %}selected{% endif %}>刑事</option>
+                    <option value="administrative" {% if case_type == 'administrative' %}selected{% endif %}>行政</option>
+                    <option value="commercial" {% if case_type == 'commercial' %}selected{% endif %}>商事</option>
+                    <option value="labor" {% if case_type == 'labor' %}selected{% endif %}>劳动</option>
+                    <option value="intellectual" {% if case_type == 'intellectual' %}selected{% endif %}>知识产权</option>
+                    <option value="family" {% if case_type == 'family' %}selected{% endif %}>婚姻家庭</option>
+                    <option value="inheritance" {% if case_type == 'inheritance' %}selected{% endif %}>继承</option>
+                    <option value="other" {% if case_type == 'other' %}selected{% endif %}>其他</option>
+                </select>
+            </div>
+            {% if current_user.is_admin() %}
+            <div class="col-md-2">
+                <select class="form-select" name="assigned_lawyer">
+                    <option value="">全部律师</option>
+                    {% for lawyer in lawyers %}
+                    <option value="{{ lawyer.id }}" {% if assigned_lawyer_filter == lawyer.id %}selected{% endif %}>{{ lawyer.name or lawyer.username }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-1">
+            {% else %}
+            <div class="col-md-2">
+            {% endif %}
+                <button type="submit" class="btn btn-primary me-2">
+                    <i class="bi bi-search me-1"></i>搜索
+                </button>
+                <a href="{{ url_for('case.list') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if cases %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>案件编号</th>
+                        <th>案件名称</th>
+                        <th>类型</th>
+                        <th>客户</th>
+                        <th>负责律师</th>
+                        <th>状态</th>
+                        <th>优先级</th>
+                        <th>标的额</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for case in cases %}
+                    <tr>
+                        <td><code>{{ case.case_number }}</code></td>
+                        <td>
+                            <strong>{{ case.title }}</strong>
+                            {% if case.court %}
+                            <div class="small text-muted"><i class="bi bi-building me-1"></i>{{ case.court }}</div>
+                            {% endif %}
+                        </td>
+                        <td>{{ type_labels[case.case_type] }}</td>
+                        <td>{{ case.client.name if case.client else '-' }}</td>
+                        <td>{{ case.assigned_lawyer.name if case.assigned_lawyer else '-' }}</td>
+                        <td>
+                            {% if case.status == 'pending' %}
+                            <span class="badge bg-warning">{{ status_labels[case.status] }}</span>
+                            {% elif case.status == 'processing' %}
+                            <span class="badge bg-primary">{{ status_labels[case.status] }}</span>
+                            {% elif case.status == 'closed' %}
+                            <span class="badge bg-success">{{ status_labels[case.status] }}</span>
+                            {% elif case.status == 'suspended' %}
+                            <span class="badge bg-secondary">{{ status_labels[case.status] }}</span>
+                            {% elif case.status == 'appeal' %}
+                            <span class="badge bg-info">{{ status_labels[case.status] }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if case.priority == 'low' %}
+                            <span class="badge bg-secondary">{{ priority_labels[case.priority] }}</span>
+                            {% elif case.priority == 'normal' %}
+                            <span class="badge bg-primary">{{ priority_labels[case.priority] }}</span>
+                            {% elif case.priority == 'high' %}
+                            <span class="badge bg-warning">{{ priority_labels[case.priority] }}</span>
+                            {% elif case.priority == 'urgent' %}
+                            <span class="badge bg-danger">{{ priority_labels[case.priority] }}</span>
+                            {% endif %}
+                        </td>
+                        <td>¥{{ "%.2f"|format(case.case_value or 0) }}</td>
+                        <td>
+                            <div class="btn-group">
+                                <a href="{{ url_for('case.view', id=case.id) }}" class="btn btn-sm btn-outline-primary btn-action" title="详情">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{{ url_for('case.edit', id=case.id) }}" class="btn btn-sm btn-outline-secondary btn-action" title="编辑">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                {% if current_user.is_admin() %}
+                                <form method="POST" action="{{ url_for('case.delete', id=case.id) }}" class="d-inline" onsubmit="return confirmDelete('确定要删除此案件吗？相关的日程、文书、费用记录也会被删除。');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger btn-action" title="删除">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        {% if pagination.pages > 1 %}
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if pagination.has_prev %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('case.list', page=pagination.prev_num, search=search, status=status, case_type=case_type, assigned_lawyer=assigned_lawyer_filter) }}">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link"><i class="bi bi-chevron-left"></i></span>
+                </li>
+                {% endif %}
+                
+                {% for page_num in pagination.iter_pages() %}
+                    {% if page_num %}
+                        {% if page_num == pagination.page %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ page_num }}</span>
+                        </li>
+                        {% else %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('case.list', page=page_num, search=search, status=status, case_type=case_type, assigned_lawyer=assigned_lawyer_filter) }}">{{ page_num }}</a>
+                        </li>
+                        {% endif %}
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">...</span>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if pagination.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('case.list', page=pagination.next_num, search=search, status=status, case_type=case_type, assigned_lawyer=assigned_lawyer_filter) }}">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link"><i class="bi bi-chevron-right"></i></span>
+                </li>
+                {% endif %}
+            </ul>
+            <div class="text-center small text-muted">
+                共 {{ pagination.total }} 条记录，第 {{ pagination.page }} / {{ pagination.pages }} 页
+            </div>
+        </nav>
+        {% endif %}
+        
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-folder2-open" style="font-size: 3rem;"></i>
+            <div class="mt-2">暂无案件数据</div>
+            <a href="{{ url_for('case.create') }}" class="btn btn-primary mt-3">
+                <i class="bi bi-plus-lg me-2"></i>新增第一个案件
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

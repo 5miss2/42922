@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block title %}文书详情 - 律师接案管理系统{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">文书详情</h1>
+    <div>
+        <a href="{{ url_for('document.download', id=document.id) }}" class="btn btn-success me-2">
+            <i class="bi bi-download me-2"></i>下载
+        </a>
+        <a href="{{ url_for('document.list') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>返回列表
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-xl-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-info-circle me-2"></i>基本信息
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">文书标题</div>
+                    <div class="col-md-9">{{ document.title }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">文书类型</div>
+                    <div class="col-md-9">
+                        {% if document.document_type == 'complaint' %}
+                        <span class="badge bg-primary">起诉状</span>
+                        {% elif document.document_type == 'answer' %}
+                        <span class="badge bg-secondary">答辩状</span>
+                        {% elif document.document_type == 'evidence' %}
+                        <span class="badge bg-info">证据材料</span>
+                        {% elif document.document_type == 'contract' %}
+                        <span class="badge bg-success">合同</span>
+                        {% elif document.document_type == 'judgment' %}
+                        <span class="badge bg-warning">判决书</span>
+                        {% elif document.document_type == 'ruling' %}
+                        <span class="badge bg-danger">裁定书</span>
+                        {% else %}
+                        <span class="badge bg-secondary">其他</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">关联案件</div>
+                    <div class="col-md-9">
+                        {% if document.case %}
+                        <a href="{{ url_for('case.view', id=document.case.id) }}">{{ document.case.title }}</a>
+                        {% else %}
+                        -
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">上传者</div>
+                    <div class="col-md-9">{{ document.uploader.name if document.uploader else '-' }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">版本</div>
+                    <div class="col-md-9">
+                        <span class="badge bg-info">{{ document.version }}</span>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">机密文件</div>
+                    <div class="col-md-9">
+                        {% if document.is_confidential %}
+                        <span class="badge bg-danger">是</span>
+                        {% else %}
+                        <span class="badge bg-secondary">否</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-file-earmark me-2"></i>文件信息
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">文件名</div>
+                    <div class="col-md-9">{{ document.file_name }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">文件大小</div>
+                    <div class="col-md-9">
+                        {% if document.file_size %}
+                            {% if document.file_size < 1024 %}
+                                {{ document.file_size }} B
+                            {% elif document.file_size < 1024 * 1024 %}
+                                {{ "%.2f"|format(document.file_size / 1024) }} KB
+                            {% else %}
+                                {{ "%.2f"|format(document.file_size / (1024 * 1024)) }} MB
+                            {% endif %}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">文件类型</div>
+                    <div class="col-md-9">
+                        {% if document.file_type %}
+                        <span class="badge bg-secondary">{{ document.file_type.upper() }}</span>
+                        {% else %}
+                        -
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">上传时间</div>
+                    <div class="col-md-9">{{ document.created_at.strftime('%Y-%m-%d %H:%M') if document.created_at else '-' }}</div>
+                </div>
+                <div class="row">
+                    <div class="col-md-3 fw-bold text-muted">更新时间</div>
+                    <div class="col-md-9">{{ document.updated_at.strftime('%Y-%m-%d %H:%M') if document.updated_at else '-' }}</div>
+                </div>
+            </div>
+        </div>
+        
+        {% if document.description %}
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-text-paragraph me-2"></i>描述
+            </div>
+            <div class="card-body">
+                {{ document.description }}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="col-xl-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-tools me-2"></i>操作
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('document.download', id=document.id) }}" class="btn btn-success">
+                        <i class="bi bi-download me-2"></i>下载文件
+                    </a>
+                    {% if document.case_id %}
+                    <a href="{{ url_for('case.view', id=document.case_id) }}" class="btn btn-outline-info">
+                        <i class="bi bi-folder2-open me-2"></i>查看关联案件
+                    </a>
+                    {% endif %}
+                    <a href="{{ url_for('document.list') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-list me-2"></i>返回文书列表
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <i class="bi bi-info-circle me-2"></i>文件类型说明
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        <span><i class="bi bi-file-pdf text-danger me-2"></i>PDF</span>
+                        <span class="text-muted">文档</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        <span><i class="bi bi-file-word text-primary me-2"></i>DOC/DOCX</span>
+                        <span class="text-muted">Word文档</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        <span><i class="bi bi-file-excel text-success me-2"></i>XLS/XLSX</span>
+                        <span class="text-muted">Excel表格</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        <span><i class="bi bi-file-image text-info me-2"></i>JPG/PNG</span>
+                        <span class="text-muted">图片</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        <span><i class="bi bi-file-text text-secondary me-2"></i>TXT</span>
+                        <span class="text-muted">文本文件</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
