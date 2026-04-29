@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}新增客户 - 律师接案管理系统{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">新增客户</h1>
+    <a href="{{ url_for('client.list') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-2"></i>返回列表
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            {{ form.hidden_tag() }}
+            
+            <div class="row">
+                <div class="col-md-8 mb-3">
+                    <label class="form-label required-field">{{ form.name.label }}</label>
+                    {{ form.name(class="form-control", placeholder="请输入客户名称") }}
+                    {% for error in form.name.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label class="form-label required-field">{{ form.client_type.label }}</label>
+                    {{ form.client_type(class="form-select") }}
+                    {% for error in form.client_type.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">{{ form.id_card.label }}</label>
+                    {{ form.id_card(class="form-control", placeholder="身份证号/统一社会信用代码") }}
+                    {% for error in form.id_card.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">{{ form.phone.label }}</label>
+                    {{ form.phone(class="form-control", placeholder="请输入电话") }}
+                    {% for error in form.phone.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">{{ form.email.label }}</label>
+                    {{ form.email(class="form-control", placeholder="请输入邮箱") }}
+                    {% for error in form.email.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-8 mb-3">
+                    <label class="form-label">{{ form.address.label }}</label>
+                    {{ form.address(class="form-control", placeholder="请输入地址") }}
+                    {% for error in form.address.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                </div>
+            </div>
+            
+            <hr>
+            <h6 class="text-muted mb-3">联系人信息</h6>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">{{ form.contact_person.label }}</label>
+                    {{ form.contact_person(class="form-control", placeholder="请输入联系人姓名") }}
+                    {% for error in form.contact_person.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">{{ form.contact_phone.label }}</label>
+                    {{ form.contact_phone(class="form-control", placeholder="请输入联系电话") }}
+                    {% for error in form.contact_phone.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-12 mb-3">
+                    <label class="form-label">{{ form.notes.label }}</label>
+                    {{ form.notes(class="form-control", rows=3, placeholder="请输入备注信息") }}
+                    {% for error in form.notes.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div class="row mt-4">
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary me-2">
+                        <i class="bi bi-check-lg me-2"></i>保存
+                    </button>
+                    <a href="{{ url_for('client.list') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-lg me-2"></i>取消
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

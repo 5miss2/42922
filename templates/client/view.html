@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+
+{% block title %}客户详情 - 律师接案管理系统{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">客户详情</h1>
+    <div>
+        <a href="{{ url_for('client.edit', id=client.id) }}" class="btn btn-primary me-2">
+            <i class="bi bi-pencil me-2"></i>编辑
+        </a>
+        <a href="{{ url_for('client.list') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>返回列表
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-xl-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-info-circle me-2"></i>基本信息
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">客户名称</div>
+                    <div class="col-md-9">{{ client.name }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">客户类型</div>
+                    <div class="col-md-9">
+                        {% if client.client_type == 'individual' %}
+                        <span class="badge bg-primary">{{ type_labels[client.client_type] }}</span>
+                        {% else %}
+                        <span class="badge bg-success">{{ type_labels[client.client_type] }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">身份证号/统一社会信用代码</div>
+                    <div class="col-md-9">{{ client.id_card or '-' }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">电话</div>
+                    <div class="col-md-9">{{ client.phone or '-' }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">邮箱</div>
+                    <div class="col-md-9">{{ client.email or '-' }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">地址</div>
+                    <div class="col-md-9">{{ client.address or '-' }}</div>
+                </div>
+            </div>
+        </div>
+        
+        {% if client.contact_person or client.contact_phone %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-person me-2"></i>联系人信息
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">联系人</div>
+                    <div class="col-md-9">{{ client.contact_person or '-' }}</div>
+                </div>
+                <div class="row">
+                    <div class="col-md-3 fw-bold text-muted">联系电话</div>
+                    <div class="col-md-9">{{ client.contact_phone or '-' }}</div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        {% if client.notes %}
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-sticky me-2"></i>备注
+            </div>
+            <div class="card-body">
+                {{ client.notes }}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="col-xl-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-folder2-open me-2"></i>关联案件
+                <span class="badge bg-secondary float-end">{{ cases|length }}</span>
+            </div>
+            <div class="card-body">
+                {% if cases %}
+                <div class="list-group list-group-flush">
+                    {% for case in cases %}
+                    <div class="list-group-item px-0">
+                        <div class="d-flex w-100 justify-content-between">
+                            <div>
+                                <h6 class="mb-1">
+                                    <a href="{{ url_for('case.view', id=case.id) }}">{{ case.title }}</a>
+                                </h6>
+                                <div class="small text-muted">
+                                    <code>{{ case.case_number }}</code>
+                                    <span class="ms-2">{{ case_type_labels[case.case_type] }}</span>
+                                </div>
+                            </div>
+                            <div>
+                                {% if case.status == 'pending' %}
+                                <span class="badge bg-warning">{{ case_status_labels[case.status] }}</span>
+                                {% elif case.status == 'processing' %}
+                                <span class="badge bg-primary">{{ case_status_labels[case.status] }}</span>
+                                {% elif case.status == 'closed' %}
+                                <span class="badge bg-success">{{ case_status_labels[case.status] }}</span>
+                                {% else %}
+                                <span class="badge bg-secondary">{{ case_status_labels[case.status] }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-3 text-muted small">
+                    暂无关联案件
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-cash-stack me-2"></i>相关费用
+                <span class="badge bg-secondary float-end">{{ fees|length }}</span>
+            </div>
+            <div class="card-body">
+                {% if fees %}
+                <div class="list-group list-group-flush">
+                    {% for fee in fees %}
+                    <div class="list-group-item px-0">
+                        <div class="d-flex w-100 justify-content-between">
+                            <div>
+                                <h6 class="mb-1">
+                                    <a href="{{ url_for('fee.view', id=fee.id) }}">{{ fee.description }}</a>
+                                </h6>
+                                <div class="small text-muted">
+                                    ¥{{ "%.2f"|format(fee.total_amount or 0) }}
+                                </div>
+                            </div>
+                            <div>
+                                {% if fee.status == 'paid' %}
+                                <span class="badge bg-success">{{ fee_status_labels[fee.status] }}</span>
+                                {% elif fee.status == 'partial' %}
+                                <span class="badge bg-warning">{{ fee_status_labels[fee.status] }}</span>
+                                {% elif fee.status == 'overdue' %}
+                                <span class="badge bg-danger">{{ fee_status_labels[fee.status] }}</span>
+                                {% else %}
+                                <span class="badge bg-secondary">{{ fee_status_labels[fee.status] }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-3 text-muted small">
+                    暂无相关费用
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-file-text me-2"></i>相关合同
+                <span class="badge bg-secondary float-end">{{ contracts|length }}</span>
+            </div>
+            <div class="card-body">
+                {% if contracts %}
+                <div class="list-group list-group-flush">
+                    {% for contract in contracts %}
+                    <div class="list-group-item px-0">
+                        <div class="d-flex w-100 justify-content-between">
+                            <div>
+                                <h6 class="mb-1">
+                                    <a href="{{ url_for('contract.view', id=contract.id) }}">{{ contract.title }}</a>
+                                </h6>
+                                <div class="small text-muted">
+                                    <code>{{ contract.contract_number }}</code>
+                                </div>
+                            </div>
+                            <div>
+                                {% if contract.status == 'signed' or contract.status == 'active' %}
+                                <span class="badge bg-success">{{ contract_status_labels[contract.status] }}</span>
+                                {% elif contract.status == 'draft' or contract.status == 'pending' %}
+                                <span class="badge bg-warning">{{ contract_status_labels[contract.status] }}</span>
+                                {% else %}
+                                <span class="badge bg-secondary">{{ contract_status_labels[contract.status] }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-3 text-muted small">
+                    暂无相关合同
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

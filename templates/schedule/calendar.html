@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}日程日历 - 律师接案管理系统{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">日程日历</h1>
+    <div>
+        <a href="{{ url_for('schedule.list') }}" class="btn btn-outline-info me-2">
+            <i class="bi bi-list me-2"></i>列表视图
+        </a>
+        <a href="{{ url_for('schedule.create') }}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-2"></i>新增日程
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div id="calendar"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var calendarEl = document.getElementById('calendar');
+        var calendar = new FullCalendar.Calendar(calendarEl, {
+            initialView: 'dayGridMonth',
+            headerToolbar: {
+                left: 'prev,next today',
+                center: 'title',
+                right: 'dayGridMonth,timeGridWeek,timeGridDay'
+            },
+            locale: 'zh-cn',
+            navLinks: true,
+            editable: false,
+            dayMaxEvents: true,
+            events: '{{ url_for("schedule.calendar_events") }}',
+            eventClick: function(info) {
+                if (info.event.url) {
+                    window.open(info.event.url);
+                    return false;
+                }
+            }
+        });
+        calendar.render();
+    });
+</script>
+{% endblock %}

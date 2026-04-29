@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block title %}合同详情 - 律师接案管理系统{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">合同详情</h1>
+    <div>
+        <a href="{{ url_for('contract.edit', id=contract.id) }}" class="btn btn-primary me-2">
+            <i class="bi bi-pencil me-2"></i>编辑
+        </a>
+        <a href="{{ url_for('contract.list') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>返回列表
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-xl-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-info-circle me-2"></i>基本信息
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">合同编号</div>
+                    <div class="col-md-9"><code>{{ contract.contract_number }}</code></div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">合同名称</div>
+                    <div class="col-md-9">{{ contract.title }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">合同类型</div>
+                    <div class="col-md-9">{{ type_labels[contract.contract_type] }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">合同状态</div>
+                    <div class="col-md-9">
+                        {% if contract.status == 'draft' %}
+                        <span class="badge bg-secondary">{{ status_labels[contract.status] }}</span>
+                        {% elif contract.status == 'pending' %}
+                        <span class="badge bg-warning">{{ status_labels[contract.status] }}</span>
+                        {% elif contract.status == 'signed' or contract.status == 'active' %}
+                        <span class="badge bg-success">{{ status_labels[contract.status] }}</span>
+                        {% else %}
+                        <span class="badge bg-secondary">{{ status_labels[contract.status] }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">客户</div>
+                    <div class="col-md-9">
+                        {% if contract.client %}
+                        <a href="{{ url_for('client.view', id=contract.client.id) }}">{{ contract.client.name }}</a>
+                        {% else %}
+                        -
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">关联案件</div>
+                    <div class="col-md-9">
+                        {% if contract.case %}
+                        <a href="{{ url_for('case.view', id=contract.case.id) }}">{{ contract.case.title }}</a>
+                        {% else %}
+                        -
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">创建人</div>
+                    <div class="col-md-9">{{ contract.creator.name if contract.creator else '-' }}</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-cash-stack me-2"></i>金额与支付
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">合同金额</div>
+                    <div class="col-md-9"><span class="text-primary fw-bold">¥{{ "%.2f"|format(contract.contract_amount or 0) }}</span></div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">支付方式</div>
+                    <div class="col-md-9">{{ payment_method_labels[contract.payment_method] if contract.payment_method else '-' }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">付款条款</div>
+                    <div class="col-md-9">{{ contract.payment_terms or '-' }}</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-calendar3 me-2"></i>日期信息
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">开始日期</div>
+                    <div class="col-md-9">{{ contract.start_date.strftime('%Y-%m-%d') if contract.start_date else '-' }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">结束日期</div>
+                    <div class="col-md-9">{{ contract.end_date.strftime('%Y-%m-%d') if contract.end_date else '-' }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">签订日期</div>
+                    <div class="col-md-9">{{ contract.sign_date.strftime('%Y-%m-%d') if contract.sign_date else '-' }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">创建时间</div>
+                    <div class="col-md-9">{{ contract.created_at.strftime('%Y-%m-%d %H:%M') if contract.created_at else '-' }}</div>
+                </div>
+                <div class="row">
+                    <div class="col-md-3 fw-bold text-muted">更新时间</div>
+                    <div class="col-md-9">{{ contract.updated_at.strftime('%Y-%m-%d %H:%M') if contract.updated_at else '-' }}</div>
+                </div>
+            </div>
+        </div>
+        
+        {% if contract.content %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-text-paragraph me-2"></i>合同内容
+            </div>
+            <div class="card-body">
+                <pre style="white-space: pre-wrap; word-wrap: break-word;">{{ contract.content }}</pre>
+            </div>
+        </div>
+        {% endif %}
+        
+        {% if contract.notes %}
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-sticky me-2"></i>备注
+            </div>
+            <div class="card-body">
+                {{ contract.notes }}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="col-xl-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-info-circle me-2"></i>快速操作
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('contract.edit', id=contract.id) }}" class="btn btn-primary">
+                        <i class="bi bi-pencil me-2"></i>编辑合同
+                    </a>
+                    {% if contract.case_id %}
+                    <a href="{{ url_for('case.view', id=contract.case_id) }}" class="btn btn-outline-info">
+                        <i class="bi bi-folder2-open me-2"></i>查看关联案件
+                    </a>
+                    {% endif %}
+                    {% if contract.client_id %}
+                    <a href="{{ url_for('client.view', id=contract.client_id) }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-people me-2"></i>查看客户信息
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

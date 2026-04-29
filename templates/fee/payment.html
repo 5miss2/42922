@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block title %}添加付款 - 律师接案管理系统{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">添加付款</h1>
+    <div>
+        <a href="{{ url_for('fee.view', id=fee.id) }}" class="btn btn-outline-info me-2">
+            <i class="bi bi-eye me-2"></i>查看费用详情
+        </a>
+        <a href="{{ url_for('fee.list') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>返回列表
+        </a>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <i class="bi bi-info-circle me-2"></i>费用信息
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-3">
+                <strong class="text-muted">费用描述：</strong>
+            </div>
+            <div class="col-md-9">
+                {{ fee.description }}
+            </div>
+        </div>
+        <div class="row mt-2">
+            <div class="col-md-3">
+                <strong class="text-muted">总金额：</strong>
+            </div>
+            <div class="col-md-3">
+                ¥{{ "%.2f"|format(fee.total_amount or 0) }}
+            </div>
+            <div class="col-md-3">
+                <strong class="text-muted">已收金额：</strong>
+            </div>
+            <div class="col-md-3">
+                ¥{{ "%.2f"|format(fee.paid_amount or 0) }}
+            </div>
+        </div>
+        <div class="row mt-2">
+            <div class="col-md-3">
+                <strong class="text-muted">剩余金额：</strong>
+            </div>
+            <div class="col-md-9">
+                <span class="text-danger fw-bold">¥{{ "%.2f"|format(fee.balance or 0) }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            {{ form.hidden_tag() }}
+            
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label required-field">{{ form.payment_number.label }}</label>
+                    {{ form.payment_number(class="form-control", placeholder="付款编号") }}
+                    {% for error in form.payment_number.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label class="form-label required-field">{{ form.amount.label }}</label>
+                    <div class="input-group">
+                        <span class="input-group-text">¥</span>
+                        {{ form.amount(class="form-control", placeholder="付款金额") }}
+                    </div>
+                    {% for error in form.amount.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label class="form-label required-field">{{ form.payment_date.label }}</label>
+                    {{ form.payment_date(class="form-control", type="date") }}
+                    {% for error in form.payment_date.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label required-field">{{ form.payment_method.label }}</label>
+                    {{ form.payment_method(class="form-select") }}
+                    {% for error in form.payment_method.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">{{ form.bank_name.label }}</label>
+                    {{ form.bank_name(class="form-control", placeholder="开户银行") }}
+                    {% for error in form.bank_name.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">{{ form.bank_account.label }}</label>
+                    {{ form.bank_account(class="form-control", placeholder="银行账号") }}
+                    {% for error in form.bank_account.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">{{ form.receipt_number.label }}</label>
+                    {{ form.receipt_number(class="form-control", placeholder="收据编号") }}
+                    {% for error in form.receipt_number.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                
+                <div class="col-md-8 mb-3">
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-12 mb-3">
+                    <label class="form-label">{{ form.description.label }}</label>
+                    {{ form.description(class="form-control", rows=2, placeholder="请输入描述") }}
+                    {% for error in form.description.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-12 mb-3">
+                    <label class="form-label">{{ form.notes.label }}</label>
+                    {{ form.notes(class="form-control", rows=2, placeholder="请输入备注信息") }}
+                    {% for error in form.notes.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div class="row mt-4">
+                <div class="col-12">
+                    <button type="submit" class="btn btn-success me-2">
+                        <i class="bi bi-check-lg me-2"></i>确认收款
+                    </button>
+                    <a href="{{ url_for('fee.view', id=fee.id) }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-lg me-2"></i>取消
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

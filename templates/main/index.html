@@ -1,0 +1,359 @@
+{% extends "base.html" %}
+
+{% block title %}仪表盘 - 律师接案管理系统{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">仪表盘</h1>
+    <div class="small text-muted">
+        <i class="bi bi-calendar3 me-1"></i>
+        {{ today.strftime('%Y年%m月%d日') }}
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card primary h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary-custom text-uppercase mb-1">总案件数</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_cases }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-folder2-open text-gray-300" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card success h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">进行中案件</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ active_cases }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-clock-history text-gray-300" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card info h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">客户总数</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_clients }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-people text-gray-300" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card warning h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">待收金额</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">¥{{ "%.2f"|format(total_pending_amount) }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-cash-stack text-gray-300" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-xl-8">
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-calendar3 me-2"></i>今日日程</span>
+                <a href="{{ url_for('schedule.list') }}" class="btn btn-sm btn-outline-primary">查看全部</a>
+            </div>
+            <div class="card-body">
+                {% if today_schedules %}
+                <div class="list-group list-group-flush">
+                    {% for schedule in today_schedules %}
+                    <div class="list-group-item d-flex align-items-center px-0">
+                        <div class="me-3">
+                            {% if schedule.schedule_type == 'hearing' %}
+                            <span class="badge bg-danger">{{ schedule_type_labels[schedule.schedule_type] }}</span>
+                            {% elif schedule.schedule_type == 'meeting' %}
+                            <span class="badge bg-primary">{{ schedule_type_labels[schedule.schedule_type] }}</span>
+                            {% elif schedule.schedule_type == 'consultation' %}
+                            <span class="badge bg-success">{{ schedule_type_labels[schedule.schedule_type] }}</span>
+                            {% elif schedule.schedule_type == 'deadline' %}
+                            <span class="badge bg-warning">{{ schedule_type_labels[schedule.schedule_type] }}</span>
+                            {% else %}
+                            <span class="badge bg-secondary">{{ schedule_type_labels[schedule.schedule_type] }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="fw-bold">{{ schedule.title }}</div>
+                            <div class="small text-muted">
+                                {% if schedule.start_time %}
+                                <i class="bi bi-clock me-1"></i>{{ schedule.start_time.strftime('%H:%M') }}
+                                {% endif %}
+                                {% if schedule.location %}
+                                <span class="ms-3"><i class="bi bi-geo-alt me-1"></i>{{ schedule.location }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <a href="{{ url_for('schedule.view', id=schedule.id) }}" class="btn btn-sm btn-outline-primary">详情</a>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-5 text-muted">
+                    <i class="bi bi-calendar-check" style="font-size: 3rem;"></i>
+                    <div class="mt-2">今日暂无日程安排</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-clock-history me-2"></i>近期案件</span>
+                <a href="{{ url_for('case.list') }}" class="btn btn-sm btn-outline-primary">查看全部</a>
+            </div>
+            <div class="card-body">
+                {% if recent_cases %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>案件编号</th>
+                                <th>案件名称</th>
+                                <th>类型</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for case in recent_cases %}
+                            <tr>
+                                <td><code>{{ case.case_number }}</code></td>
+                                <td>{{ case.title }}</td>
+                                <td>{{ type_labels[case.case_type] }}</td>
+                                <td>
+                                    {% if case.status == 'pending' %}
+                                    <span class="badge bg-warning">{{ status_labels[case.status] }}</span>
+                                    {% elif case.status == 'processing' %}
+                                    <span class="badge bg-primary">{{ status_labels[case.status] }}</span>
+                                    {% elif case.status == 'closed' %}
+                                    <span class="badge bg-success">{{ status_labels[case.status] }}</span>
+                                    {% elif case.status == 'suspended' %}
+                                    <span class="badge bg-secondary">{{ status_labels[case.status] }}</span>
+                                    {% elif case.status == 'appeal' %}
+                                    <span class="badge bg-info">{{ status_labels[case.status] }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('case.view', id=case.id) }}" class="btn btn-sm btn-outline-primary btn-action">详情</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5 text-muted">
+                    <i class="bi bi-folder2-open" style="font-size: 3rem;"></i>
+                    <div class="mt-2">暂无案件</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-calendar-week me-2"></i>近期日程
+            </div>
+            <div class="card-body">
+                {% if upcoming_schedules %}
+                <div class="list-group list-group-flush">
+                    {% for schedule in upcoming_schedules %}
+                    <div class="list-group-item px-0">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">{{ schedule.title }}</h6>
+                            {% if schedule.priority == 'urgent' %}
+                            <span class="badge bg-danger">紧急</span>
+                            {% elif schedule.priority == 'high' %}
+                            <span class="badge bg-warning">高</span>
+                            {% endif %}
+                        </div>
+                        <div class="small text-muted">
+                            <i class="bi bi-calendar3 me-1"></i>{{ schedule.schedule_date.strftime('%m月%d日') }}
+                            {% if schedule.start_time %}
+                            <span class="ms-2"><i class="bi bi-clock me-1"></i>{{ schedule.start_time.strftime('%H:%M') }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-4 text-muted">
+                    <i class="bi bi-calendar" style="font-size: 2rem;"></i>
+                    <div class="mt-2 small">近期暂无日程</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-pie-chart me-2"></i>案件状态分布
+            </div>
+            <div class="card-body">
+                <canvas id="caseStatusChart" height="200"></canvas>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-bar-chart me-2"></i>案件类型分布
+            </div>
+            <div class="card-body">
+                <canvas id="caseTypeChart" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const statusLabels = {
+            'pending': '待处理',
+            'processing': '处理中',
+            'closed': '已结案',
+            'suspended': '暂停',
+            'appeal': '上诉中'
+        };
+        
+        const typeLabels = {
+            'civil': '民事',
+            'criminal': '刑事',
+            'administrative': '行政',
+            'commercial': '商事',
+            'labor': '劳动',
+            'intellectual': '知识产权',
+            'family': '婚姻家庭',
+            'inheritance': '继承',
+            'other': '其他'
+        };
+        
+        const statusData = {{ case_status_stats|tojson }};
+        const statusLabelsData = statusData.map(item => statusLabels[item[0]] || item[0]);
+        const statusValues = statusData.map(item => item[1]);
+        
+        const statusColors = [
+            '#f6c23e',
+            '#4e73df',
+            '#1cc88a',
+            '#858796',
+            '#36b9cc'
+        ];
+        
+        const statusCtx = document.getElementById('caseStatusChart').getContext('2d');
+        new Chart(statusCtx, {
+            type: 'doughnut',
+            data: {
+                labels: statusLabelsData,
+                datasets: [{
+                    data: statusValues,
+                    backgroundColor: statusColors.slice(0, statusValues.length),
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            boxWidth: 12,
+                            padding: 10
+                        }
+                    }
+                }
+            }
+        });
+        
+        const typeData = {{ case_type_stats|tojson }};
+        const typeLabelsData = typeData.map(item => typeLabels[item[0]] || item[0]);
+        const typeValues = typeData.map(item => item[1]);
+        
+        const typeColors = [
+            '#4e73df',
+            '#e74a3b',
+            '#36b9cc',
+            '#f6c23e',
+            '#1cc88a',
+            '#858796',
+            '#e83e8c',
+            '#6f42c1',
+            '#fd7e14'
+        ];
+        
+        const typeCtx = document.getElementById('caseTypeChart').getContext('2d');
+        new Chart(typeCtx, {
+            type: 'bar',
+            data: {
+                labels: typeLabelsData,
+                datasets: [{
+                    data: typeValues,
+                    backgroundColor: typeColors.slice(0, typeValues.length),
+                    borderWidth: 0,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            maxRotation: 45,
+                            minRotation: 45,
+                            font: {
+                                size: 10
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

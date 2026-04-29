@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+
+{% block title %}日程详情 - 律师接案管理系统{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">日程详情</h1>
+    <div>
+        <a href="{{ url_for('schedule.edit', id=schedule.id) }}" class="btn btn-primary me-2">
+            <i class="bi bi-pencil me-2"></i>编辑
+        </a>
+        <a href="{{ url_for('schedule.list') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>返回列表
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-xl-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-info-circle me-2"></i>基本信息
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">日程名称</div>
+                    <div class="col-md-9">{{ schedule.title }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">日程类型</div>
+                    <div class="col-md-9">
+                        {% if schedule.schedule_type == 'hearing' %}
+                        <span class="badge bg-danger">开庭</span>
+                        {% elif schedule.schedule_type == 'meeting' %}
+                        <span class="badge bg-primary">会议</span>
+                        {% elif schedule.schedule_type == 'consultation' %}
+                        <span class="badge bg-success">咨询</span>
+                        {% elif schedule.schedule_type == 'deadline' %}
+                        <span class="badge bg-warning">截止日期</span>
+                        {% else %}
+                        <span class="badge bg-secondary">其他</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">关联案件</div>
+                    <div class="col-md-9">
+                        {% if schedule.case %}
+                        <a href="{{ url_for('case.view', id=schedule.case.id) }}">{{ schedule.case.title }}</a>
+                        {% else %}
+                        -
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">负责律师</div>
+                    <div class="col-md-9">{{ schedule.lawyer.name if schedule.lawyer else '-' }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">优先级</div>
+                    <div class="col-md-9">
+                        {% if schedule.priority == 'low' %}
+                        <span class="badge bg-secondary">低</span>
+                        {% elif schedule.priority == 'normal' %}
+                        <span class="badge bg-primary">正常</span>
+                        {% elif schedule.priority == 'high' %}
+                        <span class="badge bg-warning">高</span>
+                        {% elif schedule.priority == 'urgent' %}
+                        <span class="badge bg-danger">紧急</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-3 fw-bold text-muted">状态</div>
+                    <div class="col-md-9">
+                        {% if schedule.status == 'pending' %}
+                        <span class="badge bg-warning">待处理</span>
+                        {% elif schedule.status == 'in_progress' %}
+                        <span class="badge bg-primary">进行中</span>
+                        {% elif schedule.status == 'completed' %}
+                        <span class="badge bg-success">已完成</span>
+                        {% elif schedule.status == 'cancelled' %}
+                        <span class="badge bg-secondary">已取消</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-calendar3 me-2"></i>日期与时间
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">日期</div>
+                    <div class="col-md-9">{{ schedule.schedule_date.strftime('%Y年%m月%d日') }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">开始时间</div>
+                    <div class="col-md-9">{{ schedule.start_time.strftime('%H:%M') if schedule.start_time else '-' }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">结束时间</div>
+                    <div class="col-md-9">{{ schedule.end_time.strftime('%H:%M') if schedule.end_time else '-' }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">提前提醒</div>
+                    <div class="col-md-9">
+                        {% if schedule.reminder_days_before %}
+                        {{ schedule.reminder_days_before }} 天前
+                        {% else %}
+                        -
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-3 fw-bold text-muted">提醒已发送</div>
+                    <div class="col-md-9">
+                        {% if schedule.reminder_sent %}
+                        <span class="badge bg-success">是</span>
+                        {% else %}
+                        <span class="badge bg-secondary">否</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-geo-alt me-2"></i>地点信息
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">地点</div>
+                    <div class="col-md-9">{{ schedule.location or '-' }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold text-muted">法庭</div>
+                    <div class="col-md-9">{{ schedule.court_room or '-' }}</div>
+                </div>
+                <div class="row">
+                    <div class="col-md-3 fw-bold text-muted">法官</div>
+                    <div class="col-md-9">{{ schedule.judge or '-' }}</div>
+                </div>
+            </div>
+        </div>
+        
+        {% if schedule.description %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-text-paragraph me-2"></i>描述
+            </div>
+            <div class="card-body">
+                {{ schedule.description }}
+            </div>
+        </div>
+        {% endif %}
+        
+        {% if schedule.notes %}
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-sticky me-2"></i>备注
+            </div>
+            <div class="card-body">
+                {{ schedule.notes }}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="col-xl-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-tools me-2"></i>快速操作
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('schedule.edit', id=schedule.id) }}" class="btn btn-primary">
+                        <i class="bi bi-pencil me-2"></i>编辑日程
+                    </a>
+                    {% if schedule.case_id %}
+                    <a href="{{ url_for('case.view', id=schedule.case_id) }}" class="btn btn-outline-info">
+                        <i class="bi bi-folder2-open me-2"></i>查看关联案件
+                    </a>
+                    {% endif %}
+                    <a href="{{ url_for('schedule.calendar') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-calendar3 me-2"></i>日历视图
+                    </a>
+                    <a href="{{ url_for('schedule.list') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-list me-2"></i>返回日程列表
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <i class="bi bi-info-circle me-2"></i>日程类型说明
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        <span><i class="bi bi-calendar-event text-danger me-2"></i>开庭</span>
+                        <span class="text-muted">法院开庭</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        <span><i class="bi bi-people text-primary me-2"></i>会议</span>
+                        <span class="text-muted">内部/外部会议</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        <span><i class="bi bi-chat-dots text-success me-2"></i>咨询</span>
+                        <span class="text-muted">客户咨询</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        <span><i class="bi bi-alarm text-warning me-2"></i>截止日期</span>
+                        <span class="text-muted">重要截止日期</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        <span><i class="bi bi-three-dots text-secondary me-2"></i>其他</span>
+                        <span class="text-muted">其他类型</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

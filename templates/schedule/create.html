@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}新增日程 - 律师接案管理系统{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">新增日程</h1>
+    <a href="{{ url_for('schedule.list') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-2"></i>返回列表
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            {{ form.hidden_tag() }}
+            
+            <div class="row">
+                <div class="col-md-8 mb-3">
+                    <label class="form-label required-field">{{ form.title.label }}</label>
+                    {{ form.title(class="form-control", placeholder="请输入日程名称") }}
+                    {% for error in form.title.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label class="form-label required-field">{{ form.schedule_type.label }}</label>
+                    {{ form.schedule_type(class="form-select") }}
+                    {% for error in form.schedule_type.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">{{ form.case_id.label }}</label>
+                    {{ form.case_id(class="form-select") }}
+                    {% for error in form.case_id.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">{{ form.lawyer_id.label }}</label>
+                    {{ form.lawyer_id(class="form-select") }}
+                    {% for error in form.lawyer_id.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label required-field">{{ form.schedule_date.label }}</label>
+                    {{ form.schedule_date(class="form-control", type="date") }}
+                    {% for error in form.schedule_date.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">{{ form.start_time.label }}</label>
+                    {{ form.start_time(class="form-control", type="time") }}
+                    {% for error in form.start_time.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">{{ form.end_time.label }}</label>
+                    {{ form.end_time(class="form-control", type="time") }}
+                    {% for error in form.end_time.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">{{ form.location.label }}</label>
+                    {{ form.location(class="form-control", placeholder="请输入地点") }}
+                    {% for error in form.location.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">{{ form.court_room.label }}</label>
+                    {{ form.court_room(class="form-control", placeholder="请输入法庭") }}
+                    {% for error in form.court_room.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">{{ form.judge.label }}</label>
+                    {{ form.judge(class="form-control", placeholder="请输入法官") }}
+                    {% for error in form.judge.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label required-field">{{ form.priority.label }}</label>
+                    {{ form.priority(class="form-select") }}
+                    {% for error in form.priority.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label class="form-label required-field">{{ form.status.label }}</label>
+                    {{ form.status(class="form-select") }}
+                    {% for error in form.status.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">{{ form.reminder_days_before.label }}</label>
+                    {{ form.reminder_days_before(class="form-control", placeholder="提前提醒天数") }}
+                    {% for error in form.reminder_days_before.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-12 mb-3">
+                    <label class="form-label">{{ form.description.label }}</label>
+                    {{ form.description(class="form-control", rows=3, placeholder="请输入日程描述") }}
+                    {% for error in form.description.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-12 mb-3">
+                    <label class="form-label">{{ form.notes.label }}</label>
+                    {{ form.notes(class="form-control", rows=2, placeholder="请输入备注信息") }}
+                    {% for error in form.notes.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div class="row mt-4">
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary me-2">
+                        <i class="bi bi-check-lg me-2"></i>保存
+                    </button>
+                    <a href="{{ url_for('schedule.list') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-lg me-2"></i>取消
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
