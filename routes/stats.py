@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, jsonify
 from flask_login import login_required
-from app import db
+from extensions import db
 from models import Case, Client, Fee, Schedule, Contract
 from datetime import datetime, date, timedelta
 from sqlalchemy import func, extract

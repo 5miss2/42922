@@ -1,5 +1,6 @@
 from flask import Blueprint, render_template
 from flask_login import login_required, current_user
+from extensions import db
 from models import Case, Client, Schedule, Fee
 from datetime import datetime, date, timedelta
 from sqlalchemy import func

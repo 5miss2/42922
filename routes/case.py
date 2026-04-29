@@ -1,12 +1,33 @@
 from flask import Blueprint, render_template, redirect, url_for, flash, request
 from flask_login import login_required, current_user
-from app import db
-from models import Case, Client, User, Schedule, Document, Fee
+from extensions import db
+from models import Case, Client, User, Schedule, Document, Fee, Contract
 from routes import CaseForm
 from datetime import datetime, date
 from sqlalchemy import or_
 
 case = Blueprint('case', __name__)
+
+def generate_case_number():
+    today = date.today()
+    year = today.year
+    month = today.month
+    
+    prefix = f'AJ{year}{month:02d}'
+    
+    last_case = Case.query.filter(
+        Case.case_number.like(f'{prefix}%')
+    ).order_by(Case.case_number.desc()).first()
+    
+    if last_case:
+        try:
+            seq = int(last_case.case_number[-4:]) + 1
+        except:
+            seq = 1
+    else:
+        seq = 1
+    
+    return f'{prefix}{seq:04d}'
 
 def init_form_choices(form):
     clients = Client.query.all()
@@ -23,8 +44,18 @@ def list():
     search = request.args.get('search', '')
     status = request.args.get('status', '')
     case_type = request.args.get('case_type', '')
+    assigned_lawyer_filter = request.args.get('assigned_lawyer', '', type=int)
     
     query = Case.query
+    
+    if not current_user.is_admin():
+        query = query.filter(
+            (Case.assigned_lawyer_id == current_user.id) | 
+            (Case.assigned_lawyer_id == None)
+        )
+    
+    if assigned_lawyer_filter and current_user.is_admin():
+        query = query.filter_by(assigned_lawyer_id=assigned_lawyer_filter)
     
     if search:
         query = query.filter(or_(
@@ -43,6 +74,8 @@ def list():
         page=page, per_page=per_page, error_out=False
     )
     cases = pagination.items
+    
+    lawyers = User.query.filter_by(role='lawyer').all()
     
     status_labels = {
         'pending': '待处理',
@@ -81,7 +114,9 @@ def list():
         priority_labels=priority_labels,
         search=search,
         status=status,
-        case_type=case_type
+        case_type=case_type,
+        lawyers=lawyers,
+        assigned_lawyer_filter=assigned_lawyer_filter
     )
 
 @case.route('/create', methods=['GET', 'POST'])
@@ -89,6 +124,11 @@ def list():
 def create():
     form = CaseForm()
     init_form_choices(form)
+    
+    if request.method == 'GET':
+        form.case_number.data = generate_case_number()
+        form.status.data = 'pending'
+        form.priority.data = 'normal'
     
     if form.validate_on_submit():
         existing_case = Case.query.filter_by(case_number=form.case_number.data).first()
@@ -131,8 +171,16 @@ def create():
 @login_required
 def edit(id):
     case_obj = Case.query.get_or_404(id)
+    
+    if not current_user.is_admin():
+        if case_obj.assigned_lawyer_id and case_obj.assigned_lawyer_id != current_user.id:
+            flash('您没有权限编辑此案件。', 'danger')
+            return redirect(url_for('case.list'))
+    
     form = CaseForm(obj=case_obj)
     init_form_choices(form)
+    
+    old_status = case_obj.status
     
     if form.validate_on_submit():
         if form.case_number.data != case_obj.case_number:
@@ -159,6 +207,14 @@ def edit(id):
         case_obj.description = form.description.data
         case_obj.notes = form.notes.data
         
+        if form.status.data == 'closed' and old_status != 'closed':
+            if not case_obj.close_date:
+                case_obj.close_date = date.today()
+            flash('案件已标记为已结案。', 'success')
+        elif form.status.data != 'closed' and old_status == 'closed':
+            case_obj.close_date = None
+            flash('案件已重新开启。', 'info')
+        
         try:
             db.session.commit()
             flash('案件更新成功！', 'success')
@@ -177,6 +233,11 @@ def edit(id):
 @login_required
 def view(id):
     case_obj = Case.query.get_or_404(id)
+    
+    if not current_user.is_admin():
+        if case_obj.assigned_lawyer_id and case_obj.assigned_lawyer_id != current_user.id:
+            flash('您没有权限查看此案件。', 'danger')
+            return redirect(url_for('case.list'))
     
     schedules = Schedule.query.filter_by(case_id=id).order_by(Schedule.schedule_date.desc()).all()
     documents = Document.query.filter_by(case_id=id).order_by(Document.created_at.desc()).all()
@@ -256,6 +317,26 @@ def delete(id):
         return redirect(url_for('case.list'))
     
     case_obj = Case.query.get_or_404(id)
+    
+    schedules = Schedule.query.filter_by(case_id=id).count()
+    documents = Document.query.filter_by(case_id=id).count()
+    contracts = Contract.query.filter_by(case_id=id).count()
+    fees = Fee.query.filter_by(case_id=id).count()
+    
+    if schedules > 0 or documents > 0 or contracts > 0 or fees > 0:
+        error_msg = '该案件有关联数据，无法删除：'
+        related_items = []
+        if schedules > 0:
+            related_items.append(f'{schedules}个日程')
+        if documents > 0:
+            related_items.append(f'{documents}份文书')
+        if contracts > 0:
+            related_items.append(f'{contracts}份合同')
+        if fees > 0:
+            related_items.append(f'{fees}条费用记录')
+        error_msg += '、'.join(related_items)
+        flash(error_msg, 'danger')
+        return redirect(url_for('case.view', id=id))
     
     try:
         db.session.delete(case_obj)

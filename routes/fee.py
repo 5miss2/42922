@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, redirect, url_for, flash, request
 from flask_login import login_required, current_user
-from app import db
+from extensions import db
 from models import Fee, Payment, Client, Case
 from routes import FeeForm, PaymentForm
 from datetime import datetime, date
