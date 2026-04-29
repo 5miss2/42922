@@ -44,7 +44,7 @@ class CaseForm(FlaskForm):
         ('suspended', '暂停'), ('appeal', '上诉中')
     ], validators=[DataRequired()])
     priority = SelectField('优先级', choices=[('low', '低'), ('normal', '正常'), ('high', '高'), ('urgent', '紧急')], validators=[DataRequired()])
-    client_id = SelectField('客户', coerce=int, validators=[DataRequired()])
+    client_id = SelectField('客户', coerce=int, validators=[Optional()])
     assigned_lawyer_id = SelectField('负责律师', coerce=int, validators=[Optional()])
     court = StringField('法院', validators=[Optional(), Length(max=100)])
     judge = StringField('法官', validators=[Optional(), Length(max=64)])

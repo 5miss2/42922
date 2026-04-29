@@ -40,7 +40,19 @@
                     <option value="other" {% if case_type == 'other' %}selected{% endif %}>其他</option>
                 </select>
             </div>
+            {% if current_user.is_admin() %}
             <div class="col-md-2">
+                <select class="form-select" name="assigned_lawyer">
+                    <option value="">全部律师</option>
+                    {% for lawyer in lawyers %}
+                    <option value="{{ lawyer.id }}" {% if assigned_lawyer_filter == lawyer.id %}selected{% endif %}>{{ lawyer.name or lawyer.username }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-1">
+            {% else %}
+            <div class="col-md-2">
+            {% endif %}
                 <button type="submit" class="btn btn-primary me-2">
                     <i class="bi bi-search me-1"></i>搜索
                 </button>
@@ -136,7 +148,7 @@
             <ul class="pagination justify-content-center">
                 {% if pagination.has_prev %}
                 <li class="page-item">
-                    <a class="page-link" href="{{ url_for('case.list', page=pagination.prev_num, search=search, status=status, case_type=case_type) }}">
+                    <a class="page-link" href="{{ url_for('case.list', page=pagination.prev_num, search=search, status=status, case_type=case_type, assigned_lawyer=assigned_lawyer_filter) }}">
                         <i class="bi bi-chevron-left"></i>
                     </a>
                 </li>
@@ -154,7 +166,7 @@
                         </li>
                         {% else %}
                         <li class="page-item">
-                            <a class="page-link" href="{{ url_for('case.list', page=page_num, search=search, status=status, case_type=case_type) }}">{{ page_num }}</a>
+                            <a class="page-link" href="{{ url_for('case.list', page=page_num, search=search, status=status, case_type=case_type, assigned_lawyer=assigned_lawyer_filter) }}">{{ page_num }}</a>
                         </li>
                         {% endif %}
                     {% else %}
@@ -166,7 +178,7 @@
                 
                 {% if pagination.has_next %}
                 <li class="page-item">
-                    <a class="page-link" href="{{ url_for('case.list', page=pagination.next_num, search=search, status=status, case_type=case_type) }}">
+                    <a class="page-link" href="{{ url_for('case.list', page=pagination.next_num, search=search, status=status, case_type=case_type, assigned_lawyer=assigned_lawyer_filter) }}">
                         <i class="bi bi-chevron-right"></i>
                     </a>
                 </li>
